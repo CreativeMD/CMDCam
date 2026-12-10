@@ -1,12 +1,12 @@
 package team.creative.cmdcam.common.command.builder;
 
-import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.tree.CommandNode;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.network.chat.Component;
 import team.creative.cmdcam.common.command.CamCommandProcessor;
 import team.creative.cmdcam.common.scene.attribute.CamAttribute;
@@ -28,9 +28,9 @@ public class FollowArgumentBuilder extends ArgumentBuilder<CommandSourceStack, F
     
     @Override
     public CommandNode<CommandSourceStack> build() {
-        LiteralArgumentBuilder<CommandSourceStack> builder = Commands.literal(attribute.name())
-                .then(Commands.literal("step").then(Commands.argument("div", DoubleArgumentType.doubleArg(1)).executes(x -> {
-                    double div = DoubleArgumentType.getDouble(x, "div");
+        LiteralArgumentBuilder<CommandSourceStack> builder = Commands.literal(attribute.name()).then(Commands.literal("step").then(Commands.argument("div", DoubleArgument
+                .doubleArg(1)).executes(x -> {
+                    double div = DoubleArgument.getDouble(x, "div");
                     processor.getScene(x).getConfig(attribute).div = div;
                     processor.markDirty(x);
                     x.getSource().sendSuccess(() -> Component.translatable("scene.follow.div", attribute.name(), div), false);

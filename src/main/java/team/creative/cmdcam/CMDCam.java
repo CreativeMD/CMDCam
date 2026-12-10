@@ -5,15 +5,13 @@ import java.util.Collection;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -57,7 +55,7 @@ public class CMDCam {
     private static final Logger LOGGER = LogManager.getLogger(CMDCam.MODID);
     public static final CreativeNetwork NETWORK = new CreativeNetwork(1, LOGGER, Identifier.tryBuild(CMDCam.MODID, "main"));
     public static final CMDCamConfig CONFIG = new CMDCamConfig();
-    public static final DeferredRegister<ArgumentTypeInfo<?, ?>> COMMAND_ARGUMENT_TYPES = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, MODID);
+    public static final DeferredRegister<SerializableArgument.Type<?>> COMMAND_ARGUMENT_TYPES = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, MODID);
     
     public CMDCam(IEventBus bus) {
         bus.addListener(this::init);
@@ -66,16 +64,11 @@ public class CMDCam {
         NeoForge.EVENT_BUS.addListener(this::commands);
         
         COMMAND_ARGUMENT_TYPES.register(bus);
-        COMMAND_ARGUMENT_TYPES.register("duration", () -> ArgumentTypeInfos.registerByClass(DurationArgument.class, SingletonArgumentInfo.<DurationArgument>contextFree(
-            () -> DurationArgument.duration())));
-        COMMAND_ARGUMENT_TYPES.register("cam_mode", () -> ArgumentTypeInfos.registerByClass(CamModeArgument.class, SingletonArgumentInfo.<CamModeArgument>contextFree(
-            () -> CamModeArgument.mode())));
-        COMMAND_ARGUMENT_TYPES.register("interpolation", () -> ArgumentTypeInfos.registerByClass(InterpolationArgument.class, SingletonArgumentInfo
-                .<InterpolationArgument>contextFree(() -> InterpolationArgument.interpolation())));
-        COMMAND_ARGUMENT_TYPES.register("all_interpolation", () -> ArgumentTypeInfos.registerByClass(AllInterpolationArgument.class, SingletonArgumentInfo
-                .<AllInterpolationArgument>contextFree(() -> InterpolationArgument.interpolationAll())));
-        COMMAND_ARGUMENT_TYPES.register("pitch_mode", () -> ArgumentTypeInfos.registerByClass(CamPitchModeArgument.class, SingletonArgumentInfo.<CamPitchModeArgument>contextFree(
-            () -> CamPitchModeArgument.pitchMode())));
+        COMMAND_ARGUMENT_TYPES.register("duration", () -> DurationArgument.TYPE);
+        COMMAND_ARGUMENT_TYPES.register("cam_mode", () -> CamModeArgument.TYPE);
+        COMMAND_ARGUMENT_TYPES.register("interpolation", () -> InterpolationArgument.TYPE);
+        COMMAND_ARGUMENT_TYPES.register("all_interpolation", () -> AllInterpolationArgument.TYPE);
+        COMMAND_ARGUMENT_TYPES.register("pitch_mode", () -> CamPitchModeArgument.TYPE);
     }
     
     private void init(final FMLCommonSetupEvent event) {
@@ -125,15 +118,15 @@ public class CMDCam {
             CMDCamServer.clearPaths(x.getSource().getLevel());
             x.getSource().sendSuccess(() -> Component.translatable("scenes.clear"), true);
             return 0;
-        })).then(Commands.literal("remove").then(Commands.argument("name", StringArgumentType.string()).executes((x) -> {
-            String name = StringArgumentType.getString(x, "name");
+        })).then(Commands.literal("remove").then(Commands.argument("name", StringArgument.string()).executes((x) -> {
+            String name = StringArgument.getString(x, "name");
             if (CMDCamServer.removePath(x.getSource().getLevel(), name))
                 x.getSource().sendSuccess(() -> Component.translatable("scene.remove", name), true);
             else
                 x.getSource().sendFailure(Component.translatable("scene.remove_fail", name));
             return 0;
-        }))).then(Commands.literal("create").then(Commands.argument("name", StringArgumentType.string()).executes((x) -> {
-            String name = StringArgumentType.getString(x, "name");
+        }))).then(Commands.literal("create").then(Commands.argument("name", StringArgument.string()).executes((x) -> {
+            String name = StringArgument.getString(x, "name");
             if (CMDCamServer.get(x.getSource().getLevel(), name) != null)
                 x.getSource().sendSuccess(() -> Component.translatable("scene.exists", name), true);
             else {

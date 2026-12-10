@@ -1,12 +1,12 @@
 package team.creative.cmdcam.common.command.builder;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import team.creative.cmdcam.client.SceneException;
 import team.creative.cmdcam.common.command.CamCommandProcessor;
@@ -22,7 +22,7 @@ public class SceneStartCommandBuilder {
         if (processor.requiresPlayer())
             start = Commands.argument("players", EntityArgument.players());
         else if (processor.requiresSceneName())
-            start = Commands.argument("name", StringArgumentType.string());
+            start = Commands.argument("name", StringArgument.string());
         
         start.executes((x) -> {
             try {
@@ -31,7 +31,7 @@ public class SceneStartCommandBuilder {
                 x.getSource().sendFailure(Component.translatable(e.getMessage()));
             }
             return 0;
-        }).then(Commands.argument("duration", DurationArgument.duration()).executes((x) -> {
+        }).then(Commands.argument("duration", DurationArgument.argument()).executes((x) -> {
             try {
                 long duration = DurationArgument.getDuration(x, "duration");
                 if (duration > 0)
@@ -42,13 +42,13 @@ public class SceneStartCommandBuilder {
                 x.getSource().sendFailure(Component.translatable(e.getMessage()));
             }
             return 0;
-        }).then(Commands.argument("loop", IntegerArgumentType.integer(-1)).executes((x) -> {
+        }).then(Commands.argument("loop", IntegerArgument.integer(-1)).executes((x) -> {
             try {
                 CamScene scene = processor.getScene(x);
                 long duration = DurationArgument.getDuration(x, "duration");
                 if (duration > 0)
                     scene.duration = duration;
-                scene.loop = IntegerArgumentType.getInteger(x, "loop");
+                scene.loop = IntegerArgument.getInteger(x, "loop");
                 processor.markDirty(x);
                 processor.start(x);
             } catch (SceneException e) {
@@ -58,7 +58,7 @@ public class SceneStartCommandBuilder {
         })));
         
         if (processor.requiresSceneName())
-            origin.then(startO.then(Commands.argument("name", StringArgumentType.string()).then(start)));
+            origin.then(startO.then(Commands.argument("name", StringArgument.string()).then(start)));
         else {
             if (processor.requiresPlayer())
                 origin.then(startO.then(start));

@@ -1,13 +1,13 @@
 package team.creative.cmdcam.common.command.builder;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import team.creative.cmdcam.common.command.CamCommandProcessor;
 import team.creative.cmdcam.common.command.argument.CamModeArgument;
@@ -25,7 +25,7 @@ public class SceneCommandBuilder {
         ArgumentBuilder<CommandSourceStack, ?> original = origin;
         
         if (processor.requiresSceneName())
-            origin = Commands.argument("name", StringArgumentType.string());
+            origin = Commands.argument("name", StringArgument.string());
         
         origin.then(Commands.literal("clear").executes((x) -> {
             processor.getScene(x).points.clear();
@@ -52,8 +52,8 @@ public class SceneCommandBuilder {
             x.getSource().sendSuccess(() -> Component.translatable("scene.set", index + 1), false);
         }, processor));
         
-        origin.then(Commands.literal("remove").then(Commands.argument("index", IntegerArgumentType.integer()).executes((x) -> {
-            int index = IntegerArgumentType.getInteger(x, "index") - 1;
+        origin.then(Commands.literal("remove").then(Commands.argument("index", IntegerArgument.integer()).executes((x) -> {
+            int index = IntegerArgument.getInteger(x, "index") - 1;
             CamScene scene = processor.getScene(x);
             if (index >= 0 && index < scene.points.size())
                 scene.points.remove(index);
@@ -66,7 +66,7 @@ public class SceneCommandBuilder {
         origin.then(Commands.literal("duration").executes(x -> {
             x.getSource().sendSuccess(() -> Component.translatable("scene.output.duration", DurationArgument.printDuration(processor.getScene(x).duration)), false);
             return 0;
-        }).then(Commands.argument("duration", DurationArgument.duration()).executes(x -> {
+        }).then(Commands.argument("duration", DurationArgument.argument()).executes(x -> {
             long duration = DurationArgument.getDuration(x, "duration");
             if (duration > 0)
                 processor.getScene(x).duration = duration;
@@ -84,8 +84,8 @@ public class SceneCommandBuilder {
             else
                 x.getSource().sendSuccess(() -> Component.translatable("scene.output.loops", loop), false);
             return 0;
-        }).then(Commands.argument("loop", IntegerArgumentType.integer(-1)).executes(x -> {
-            int loop = IntegerArgumentType.getInteger(x, "loop");
+        }).then(Commands.argument("loop", IntegerArgument.integer(-1)).executes(x -> {
+            int loop = IntegerArgument.getInteger(x, "loop");
             processor.getScene(x).loop = loop;
             processor.markDirty(x);
             if (loop == 0)
@@ -102,8 +102,8 @@ public class SceneCommandBuilder {
         if (processor.requiresPlayer())
             tp = Commands.argument("players", EntityArgument.players());
         
-        tp.then(Commands.argument("index", IntegerArgumentType.integer(0)).executes(x -> {
-            int index = IntegerArgumentType.getInteger(x, "index") - 1;
+        tp.then(Commands.argument("index", IntegerArgument.integer(0)).executes(x -> {
+            int index = IntegerArgument.getInteger(x, "index") - 1;
             CamScene scene = processor.getScene(x);
             if (index >= 0 && index < scene.points.size())
                 processor.teleport(x, index);
@@ -119,8 +119,8 @@ public class SceneCommandBuilder {
         origin.then(Commands.literal("mode").executes(x -> {
             x.getSource().sendSuccess(() -> Component.translatable("scene.output.mode", processor.getScene(x).mode.title()), false);
             return 0;
-        }).then(Commands.argument("mode", CamModeArgument.mode()).executes(x -> {
-            processor.getScene(x).setMode(StringArgumentType.getString(x, "mode"));
+        }).then(Commands.argument("mode", CamModeArgument.argument()).executes(x -> {
+            processor.getScene(x).setMode(StringArgument.getString(x, "mode"));
             x.getSource().sendSuccess(() -> Component.translatable("scene.mode", processor.getScene(x).mode.title()), false);
             return 0;
         })));
@@ -135,7 +135,7 @@ public class SceneCommandBuilder {
             x.getSource().sendSuccess(() -> Component.translatable("scene.output.interpolation", processor.getScene(x).interpolation.title()), false);
             return 0;
         }).then(Commands.argument("interpolation", InterpolationArgument.interpolation()).executes((x) -> {
-            String interpolation = StringArgumentType.getString(x, "interpolation");
+            String interpolation = StringArgument.getString(x, "interpolation");
             processor.getScene(x).interpolation = CamInterpolation.REGISTRY.get(interpolation);
             processor.markDirty(x);
             x.getSource().sendSuccess(() -> Component.translatable("scene.interpolation", processor.getScene(x).interpolation.title()), false);
@@ -146,8 +146,8 @@ public class SceneCommandBuilder {
             x.getSource().sendSuccess(() -> Component.translatable("scene.output.smooth_beginning", processor.getScene(x).smoothBeginning ? Component.translatable(
                 "cam.enabled") : Component.translatable("cam.disabled")), false);
             return 0;
-        }).then(Commands.argument("value", BoolArgumentType.bool()).executes((x) -> {
-            boolean value = BoolArgumentType.getBool(x, "value");
+        }).then(Commands.argument("value", BooleanArgument.bool()).executes((x) -> {
+            boolean value = BooleanArgument.getBool(x, "value");
             processor.getScene(x).smoothBeginning = value;
             processor.markDirty(x);
             x.getSource().sendSuccess(() -> Component.translatable("scene.smooth_beginning", value), false);
@@ -157,7 +157,7 @@ public class SceneCommandBuilder {
         origin.then(Commands.literal("spinning_fix").executes((x) -> {
             x.getSource().sendSuccess(() -> Component.translatable("scene.output.pitch_mode", processor.getScene(x).pitchMode.title()), false);
             return 0;
-        }).then(Commands.argument("mode", CamPitchModeArgument.pitchMode()).executes((x) -> {
+        }).then(Commands.argument("mode", CamPitchModeArgument.argument()).executes((x) -> {
             CamPitchMode mode = CamPitchModeArgument.getMode(x, "mode");
             processor.getScene(x).pitchMode = mode;
             processor.markDirty(x);
@@ -169,8 +169,8 @@ public class SceneCommandBuilder {
             x.getSource().sendSuccess(() -> Component.translatable("scene.output.distance_timing", processor.getScene(x).distanceBasedTiming ? Component.translatable(
                 "cam.enabled") : Component.translatable("cam.disabled")), false);
             return 0;
-        }).then(Commands.argument("value", BoolArgumentType.bool()).executes((x) -> {
-            boolean value = BoolArgumentType.getBool(x, "value");
+        }).then(Commands.argument("value", BooleanArgument.bool()).executes((x) -> {
+            boolean value = BooleanArgument.getBool(x, "value");
             processor.getScene(x).distanceBasedTiming = value;
             processor.markDirty(x);
             x.getSource().sendSuccess(() -> Component.translatable("scene.distance_timing", value), false);

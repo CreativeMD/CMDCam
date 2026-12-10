@@ -4,8 +4,6 @@ import java.util.function.BiConsumer;
 
 import org.apache.logging.log4j.util.TriConsumer;
 
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -14,6 +12,8 @@ import com.mojang.brigadier.tree.CommandNode;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.coordinates.RotationArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.network.chat.Component;
@@ -68,7 +68,7 @@ public class PointArgumentBuilder extends ArgumentBuilder<CommandSourceStack, Po
     private void processPoint(CommandContext<CommandSourceStack> x, CamPoint point) {
         
         if (indexConsumer != null) {
-            int index = IntegerArgumentType.getInteger(x, "index") - 1;
+            int index = IntegerArgument.getInteger(x, "index") - 1;
             CamScene scene = processor.getScene(x);
             if (index >= 0 && index < scene.points.size())
                 indexConsumer.accept(x, point, index);
@@ -92,16 +92,16 @@ public class PointArgumentBuilder extends ArgumentBuilder<CommandSourceStack, Po
             CamPoint point = new CamPoint(vec.x, vec.y, vec.z, rotation.y, rotation.x, 0, 70);
             processPoint(x, point);
             return 0;
-        }).then(Commands.argument("roll", DoubleArgumentType.doubleArg()).executes(x -> {
+        }).then(Commands.argument("roll", DoubleArgument.doubleArg()).executes(x -> {
             Vec3 vec = Vec3Argument.getVec3(x, "location");
             Vec2 rotation = RotationArgument.getRotation(x, "rotation").getRotation(x.getSource());
-            CamPoint point = new CamPoint(vec.x, vec.y, vec.z, rotation.y, rotation.x, DoubleArgumentType.getDouble(x, "roll"), 70);
+            CamPoint point = new CamPoint(vec.x, vec.y, vec.z, rotation.y, rotation.x, DoubleArgument.getDouble(x, "roll"), 70);
             processPoint(x, point);
             return 0;
-        }).then(Commands.argument("fov", DoubleArgumentType.doubleArg()).executes(x -> {
+        }).then(Commands.argument("fov", DoubleArgument.doubleArg()).executes(x -> {
             Vec3 vec = Vec3Argument.getVec3(x, "location");
             Vec2 rotation = RotationArgument.getRotation(x, "rotation").getRotation(x.getSource());
-            CamPoint point = new CamPoint(vec.x, vec.y, vec.z, rotation.y, rotation.x, DoubleArgumentType.getDouble(x, "roll"), DoubleArgumentType.getDouble(x, "fov"));
+            CamPoint point = new CamPoint(vec.x, vec.y, vec.z, rotation.y, rotation.x, DoubleArgument.getDouble(x, "roll"), DoubleArgument.getDouble(x, "fov"));
             processPoint(x, point);
             return 0;
         }))));
@@ -109,7 +109,7 @@ public class PointArgumentBuilder extends ArgumentBuilder<CommandSourceStack, Po
         LiteralArgumentBuilder<CommandSourceStack> builder = Commands.literal(literal);
         
         if (indexConsumer != null)
-            builder = builder.then(RequiredArgumentBuilder.<CommandSourceStack, Integer>argument("index", IntegerArgumentType.integer()).executes((x) -> {
+            builder = builder.then(RequiredArgumentBuilder.<CommandSourceStack, Integer>argument("index", IntegerArgument.integer()).executes((x) -> {
                 if (processor.canCreatePoint(x)) {
                     CamPoint point = processor.createPoint(x);
                     CamScene scene = processor.getScene(x);

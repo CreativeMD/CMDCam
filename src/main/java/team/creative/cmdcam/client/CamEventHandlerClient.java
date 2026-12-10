@@ -10,7 +10,6 @@ import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.TextGizmo;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -125,7 +124,7 @@ public class CamEventHandlerClient {
     private double calculatePointInCurve(double fov) {
         fov -= MIN_FOV;
         fov /= FOV_RANGE_HALF;
-        fov = Mth.clamp(fov, 0, 2);
+        fov = Math.clamp(fov, 0, 2);
         return Math.asin(fov - 1) / Math.PI + 0.5;
     }
     
@@ -226,7 +225,7 @@ public class CamEventHandlerClient {
                 event.setFOV((float) fov);
             else
                 event.setFOV((float) (event.getFOV() + fov));
-            event.setFOV((float) Mth.clamp(event.getFOV(), MIN_FOV, MAX_FOV));
+            event.setFOV((float) Math.clamp(event.getFOV(), MIN_FOV, MAX_FOV));
         }
         renderingHand = !renderingHand;
     }

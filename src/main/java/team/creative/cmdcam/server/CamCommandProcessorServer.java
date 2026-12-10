@@ -3,12 +3,12 @@ package team.creative.cmdcam.server;
 import java.util.Collection;
 import java.util.Collections;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -26,7 +26,7 @@ public class CamCommandProcessorServer implements CamCommandProcessor {
     
     @Override
     public CamScene getScene(CommandContext<CommandSourceStack> context) {
-        String name = StringArgumentType.getString(context, "name");
+        String name = StringArgument.getString(context, "name");
         CamScene scene = CMDCamServer.get(context.getSource().getLevel(), name);
         return scene;
     }

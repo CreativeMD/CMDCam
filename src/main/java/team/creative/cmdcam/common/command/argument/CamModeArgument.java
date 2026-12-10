@@ -12,14 +12,23 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import team.creative.cmdcam.common.scene.mode.CamMode;
 
-public class CamModeArgument implements ArgumentType<String> {
+public class CamModeArgument implements SerializableArgument.ContextFree<String> {
     
-    public static CamModeArgument mode() {
-        return new CamModeArgument();
+    public static final CamModeArgument INSTANCE = new CamModeArgument();
+    public static final SerializableArgument.Type<CamModeArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
+    
+    public static ArgumentType<String> argument() {
+        return INSTANCE.toBrigadier();
+    }
+    
+    @Override
+    public Type<? extends ContextFree<String>> type() {
+        return TYPE;
     }
     
     @Override
@@ -35,8 +44,10 @@ public class CamModeArgument implements ArgumentType<String> {
     }
     
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return context.getSource() instanceof SharedSuggestionProvider ? SharedSuggestionProvider.suggest(CamMode.REGISTRY.keys(), builder) : Suggestions.empty();
+    public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) throws CommandSyntaxException {
+        for (String type : CamMode.REGISTRY.keys())
+            builder.suggest(type);
+        return builder.buildFuture();
     }
     
     @Override

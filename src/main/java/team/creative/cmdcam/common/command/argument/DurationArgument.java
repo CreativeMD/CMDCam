@@ -11,11 +11,13 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.network.chat.Component;
 
-public class DurationArgument implements ArgumentType<Long> {
+public class DurationArgument implements SerializableArgument.ContextFree<Long> {
     
     private static final DurationArgument INSTANCE = new DurationArgument();
+    public static final SerializableArgument.Type<DurationArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
     
     public static final long SECOND_FACTOR = 1000;
     public static final long MINUTE_FACTOR = SECOND_FACTOR * 60;
@@ -56,10 +58,6 @@ public class DurationArgument implements ArgumentType<Long> {
         return output.substring(1); // Remove first space
     }
     
-    public static DurationArgument duration() {
-        return new DurationArgument();
-    }
-    
     public static long getDuration(final CommandContext<?> context, final String name) {
         return context.getArgument(name, long.class);
     }
@@ -70,6 +68,15 @@ public class DurationArgument implements ArgumentType<Long> {
         } catch (CommandSyntaxException e) {
             return defaultValue;
         }
+    }
+    
+    public static ArgumentType<Long> argument() {
+        return INSTANCE.toBrigadier();
+    }
+    
+    @Override
+    public Type<? extends ContextFree<Long>> type() {
+        return TYPE;
     }
     
     @Override

@@ -14,18 +14,31 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import team.creative.cmdcam.common.math.interpolation.CamInterpolation;
 
-public class InterpolationArgument implements ArgumentType<String> {
+public class InterpolationArgument implements SerializableArgument.ContextFree<String> {
     
-    public static InterpolationArgument interpolation() {
-        return new InterpolationArgument();
+    public static final InterpolationArgument INSTANCE = new InterpolationArgument();
+    public static final SerializableArgument.Type<InterpolationArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
+    
+    public static ArgumentType<String> argument() {
+        return INSTANCE.toBrigadier();
     }
     
-    public static AllInterpolationArgument interpolationAll() {
-        return new AllInterpolationArgument();
+    public static ArgumentType<String> interpolation() {
+        return INSTANCE.toBrigadier();
+    }
+    
+    public static ArgumentType<String> interpolationAll() {
+        return AllInterpolationArgument.INSTANCE.toBrigadier();
+    }
+    
+    @Override
+    public Type<? extends ContextFree<String>> type() {
+        return TYPE;
     }
     
     @Override
@@ -41,8 +54,10 @@ public class InterpolationArgument implements ArgumentType<String> {
     }
     
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return context.getSource() instanceof SharedSuggestionProvider ? SharedSuggestionProvider.suggest(getAll(), builder) : Suggestions.empty();
+    public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) throws CommandSyntaxException {
+        for (String type : getAll())
+            builder.suggest(type);
+        return builder.buildFuture();
     }
     
     @Override
@@ -60,7 +75,15 @@ public class InterpolationArgument implements ArgumentType<String> {
     
     public static class AllInterpolationArgument extends InterpolationArgument {
         
+        public static final AllInterpolationArgument INSTANCE = new AllInterpolationArgument();
+        public static final SerializableArgument.Type<AllInterpolationArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
+        
         public static final List<String> EXAMPLES;
+        
+        @Override
+        public Type<? extends ContextFree<String>> type() {
+            return TYPE;
+        }
         
         @Override
         public boolean isAllowed(String result) {

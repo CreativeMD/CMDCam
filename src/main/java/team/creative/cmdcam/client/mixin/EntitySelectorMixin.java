@@ -19,6 +19,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
+import net.minecraft.server.permissions.PermissionSetSupplier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -52,7 +53,7 @@ public abstract class EntitySelectorMixin implements EntitySelectorClient {
     private EntityTypeTest<Entity, ?> type;
     
     @Shadow
-    private void checkPermissions(CommandSourceStack source) throws CommandSyntaxException {}
+    private void checkPermissions(PermissionSetSupplier source) throws CommandSyntaxException {}
     
     @Shadow
     private Predicate<Entity> getPredicate(Vec3 vec, @Nullable AABB p_352908_, @Nullable FeatureFlagSet p_352911_) {

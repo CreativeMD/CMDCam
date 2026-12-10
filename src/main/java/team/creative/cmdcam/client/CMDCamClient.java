@@ -3,12 +3,12 @@ package team.creative.cmdcam.client;
 import java.util.HashMap;
 import java.util.List;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
@@ -76,9 +76,9 @@ public class CMDCamClient {
     }
     
     private static void layers(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.TITLE, Identifier.fromNamespaceAndPath(CMDCam.MODID, VanillaGuiLayers.TITLE.getNamespace()), (graphics, tracker) -> {
+        event.registerAbove(VanillaGuiLayers.TITLE, Identifier.fromNamespaceAndPath(CMDCam.MODID, VanillaGuiLayers.TITLE.getNamespace()), (graphics) -> {
             if (CMDCamClient.isPlaying())
-                ((HudAccessor) Minecraft.getInstance().gui.hud).callExtractTitle(graphics, tracker);
+                ((HudAccessor) Minecraft.getInstance().gui.hud).callExtractTitle(graphics);
         });
     }
     
@@ -103,7 +103,7 @@ public class CMDCamClient {
             x.getSource().sendSuccess(() -> Component.translatable("scene.interpolation.show_active"), false);
             return 0;
         }).then(Commands.argument("interpolation", InterpolationArgument.interpolationAll()).executes((x) -> {
-            String interpolation = StringArgumentType.getString(x, "interpolation");
+            String interpolation = StringArgument.getString(x, "interpolation");
             if (!interpolation.equalsIgnoreCase("all")) {
                 CamInterpolation.REGISTRY.get(interpolation).isRenderingEnabled = true;
                 x.getSource().sendSuccess(() -> Component.translatable("scene.interpolation.show", interpolation), false);
@@ -118,7 +118,7 @@ public class CMDCamClient {
             x.getSource().sendSuccess(() -> Component.translatable("scene.interpolation.hide_active"), false);
             return 0;
         }).then(Commands.argument("interpolation", InterpolationArgument.interpolationAll()).executes((x) -> {
-            String interpolation = StringArgumentType.getString(x, "interpolation");
+            String interpolation = StringArgument.getString(x, "interpolation");
             if (!interpolation.equalsIgnoreCase("all")) {
                 CamInterpolation.REGISTRY.get(interpolation).isRenderingEnabled = false;
                 x.getSource().sendSuccess(() -> Component.translatable("scene.interpolation.hide", interpolation), false);
@@ -136,8 +136,8 @@ public class CMDCamClient {
             }
             x.getSource().sendSuccess(() -> Component.translatable("scenes.list", SCENES.size(), String.join(", ", SCENES.keySet())), true);
             return 0;
-        })).then(Commands.literal("load").then(Commands.argument("path", StringArgumentType.string()).executes((x) -> {
-            String pathArg = StringArgumentType.getString(x, "path");
+        })).then(Commands.literal("load").then(Commands.argument("path", StringArgument.string()).executes((x) -> {
+            String pathArg = StringArgument.getString(x, "path");
             if (CMDCamClient.serverAvailable)
                 CMDCam.NETWORK.sendToServer(new GetPathPacket(pathArg));
             else {
@@ -149,8 +149,8 @@ public class CMDCamClient {
                     x.getSource().sendFailure(Component.translatable("scenes.load_fail", pathArg));
             }
             return 0;
-        }))).then(Commands.literal("save").then(Commands.argument("path", StringArgumentType.string()).executes((x) -> {
-            String pathArg = StringArgumentType.getString(x, "path");
+        }))).then(Commands.literal("save").then(Commands.argument("path", StringArgument.string()).executes((x) -> {
+            String pathArg = StringArgument.getString(x, "path");
             try {
                 CamScene scene = CMDCamClient.createScene();
                 

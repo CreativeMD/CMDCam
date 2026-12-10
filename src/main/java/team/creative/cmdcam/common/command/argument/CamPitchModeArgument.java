@@ -12,19 +12,28 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import team.creative.cmdcam.common.math.interpolation.CamPitchMode;
 import team.creative.cmdcam.common.scene.mode.CamMode;
 
-public class CamPitchModeArgument implements ArgumentType<CamPitchMode> {
+public class CamPitchModeArgument implements SerializableArgument.ContextFree<CamPitchMode> {
     
-    public static CamPitchModeArgument pitchMode() {
-        return new CamPitchModeArgument();
-    }
+    public static final CamPitchModeArgument INSTANCE = new CamPitchModeArgument();
+    public static final SerializableArgument.Type<CamPitchModeArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
     
     public static CamPitchMode getMode(final CommandContext<?> context, final String name) {
         return context.getArgument(name, CamPitchMode.class);
+    }
+    
+    public static ArgumentType<CamPitchMode> argument() {
+        return INSTANCE.toBrigadier();
+    }
+    
+    @Override
+    public Type<? extends ContextFree<CamPitchMode>> type() {
+        return TYPE;
     }
     
     @Override
@@ -40,8 +49,10 @@ public class CamPitchModeArgument implements ArgumentType<CamPitchMode> {
     }
     
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return context.getSource() instanceof SharedSuggestionProvider ? SharedSuggestionProvider.suggest(CamPitchMode.NAMES, builder) : Suggestions.empty();
+    public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) throws CommandSyntaxException {
+        for (String type : CamPitchMode.NAMES)
+            builder.suggest(type);
+        return builder.buildFuture();
     }
     
     @Override

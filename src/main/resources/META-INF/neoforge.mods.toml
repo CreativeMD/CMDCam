@@ -5,25 +5,25 @@ license="LGPL-3.0-only"
 
 [[mods]]
     modId="cmdcam"
-    iconFile="cmdcam.png"
     version="2.2.11"
     displayName="CMDCam"
     displayURL="https://modrinth.com/mod/cmdcam"
     authors="CreativeMD"
     description='''Create camera paths.'''
+    iconFile="cmdcam.png"
     displayTest="NONE"
 
 [[dependencies.cmdcam]]
     modId="neoforge"
     type="required"
-    versionRange="[26.3.0.1-beta,)"
+    versionRange="[26.4.0.0-beta,)"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.cmdcam]]
     modId="minecraft"
     type="required"
-    versionRange="[26.3,)"
+    versionRange="[26.4,)"
     ordering="NONE"
     side="BOTH"
 
