@@ -13,7 +13,7 @@ public class CMDCamServer {
     
     public static final CamCommandProcessorServer PROCESSOR = new CamCommandProcessorServer();
     
-    private static final SavedDataType<CamSaveData> FACTORY = new SavedDataType<>(CamSaveData.DATA_NAME, CamSaveData::new, x -> CamSaveData.CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
+    private static final SavedDataType<CamSaveData> FACTORY = new SavedDataType<>(CamSaveData.DATA_NAME, CamSaveData::new, CamSaveData.CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
     
     public static CamScene get(Level level, String name) {
         CamSaveData data = ((ServerLevel) level).getDataStorage().get(FACTORY);
@@ -24,10 +24,8 @@ public class CMDCamServer {
     
     public static void set(Level level, String name, CamScene scene) {
         CamSaveData data = ((ServerLevel) level).getDataStorage().get(FACTORY);
-        if (data == null) {
-            data = new CamSaveData(null);
-            ((ServerLevel) level).getDataStorage().set(FACTORY, data);
-        }
+        if (data == null)
+            ((ServerLevel) level).getDataStorage().set(FACTORY, data = new CamSaveData());
         data.set(name, scene);
     }
     

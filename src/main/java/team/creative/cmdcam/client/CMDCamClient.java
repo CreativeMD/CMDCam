@@ -17,9 +17,9 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import team.creative.cmdcam.CMDCam;
 import team.creative.cmdcam.client.mixin.HudAccessor;
@@ -75,8 +75,8 @@ public class CMDCamClient {
         bus.addListener(CMDCamClient::layers);
     }
     
-    private static void layers(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.TITLE, Identifier.fromNamespaceAndPath(CMDCam.MODID, VanillaGuiLayers.TITLE.getNamespace()), (graphics) -> {
+    private static void layers(RegisterHudLayersEvent event) {
+        event.registerAbove(VanillaHudLayers.TITLE, Identifier.fromNamespaceAndPath(CMDCam.MODID, VanillaHudLayers.TITLE.getNamespace()), (graphics) -> {
             if (CMDCamClient.isPlaying())
                 ((HudAccessor) Minecraft.getInstance().gui.hud).callExtractTitle(graphics);
         });
