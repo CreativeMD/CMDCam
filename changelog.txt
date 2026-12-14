@@ -1,3 +1,6 @@
+2.2.12
+Updated to NeoForge 26.4.0.31-beta
+
 2.2.11
 Updated to NeoForge 26.3.0.48-beta
 
